@@ -4,80 +4,20 @@ import TilesHead from "../../../components/TilesHead.astro";
 import Prose from "../../../components/Prose.astro";
 ---
 
-<Base
-  title="Tiles privacy policy"
-  description="Tiles collects no data. No ads, no analytics, no tracking."
->
+<Base title="Tiles privacy policy" description="Tiles collects no data.">
   <div class="shell">
-    <TilesHead
-      title="Privacy"
-      lede="Tiles collects no data about you. No ads, no analytics, no tracking."
-      current="privacy"
-      specs={[
-        ["Data collected", "None"],
-        ["Updated", "5 December 2026"],
-      ]}
-    />
+    <TilesHead title="Privacy" lede="Tiles collects no data." current="privacy" />
 
     <div class="page">
       <Prose>
+        <p>No ads, no analytics, no tracking. Your progress and settings stay on your device.</p>
         <p>
-          Tiles is made by me, Jonothan Hunt. It has no servers, no accounts,
-          no ads, no analytics and no tracking, and it doesn't share or sell
-          anything, because it never has anything to share.
+          If you use them, iCloud syncs your progress, Game Center shares your
+          scores and achievements, and purchases go through the App Store.
+          Apple handles these under <a href="https://www.apple.com/legal/privacy/" rel="noopener">its privacy policy</a>.
         </p>
-
-        <h2>What stays on your phone</h2>
-        <p>
-          Your progress, scores, settings and which colour palettes you've
-          unlocked are saved on your device.
-        </p>
-
-        <h2>What Apple handles</h2>
-        <p>
-          A few features use Apple's own services. Apple runs them under
-          <a href="https://www.apple.com/legal/privacy/" rel="noopener">Apple's privacy policy</a>,
-          and I never receive your data from them.
-        </p>
-        <ul>
-          <li>
-            <strong>iCloud.</strong> If you're signed in to iCloud, the levels,
-            stars and best scores you've earned sync between your devices
-            through your own iCloud account.
-          </li>
-          <li>
-            <strong>Game Center.</strong> If you're signed in to Game Center,
-            your achievements and leaderboard scores are shared under your Game
-            Center name.
-          </li>
-          <li>
-            <strong>In-app purchase.</strong> Buying the colour palettes goes
-            through the App Store. I don't see your payment details.
-          </li>
-          <li>
-            <strong>Feedback.</strong> If you're testing through TestFlight and
-            send feedback or a crash report, Apple passes it to me with what
-            you chose to include.
-          </li>
-        </ul>
-
-        <h2>Email</h2>
-        <p>
-          If you email me from the game or anywhere else, I'll only use your
-          address to reply.
-        </p>
-
-        <h2>Children</h2>
-        <p>
-          Tiles is rated 4+ and collects nothing from anyone, children
-          included.
-        </p>
-
-        <h2>Changes and contact</h2>
-        <p>
-          If this ever changes, this page will be updated first, with the date
-          above. Questions: <a href="mailto:hey@jonothan.dev">hey@jonothan.dev</a>.
-        </p>
+        <p>Questions: <a href="mailto:hey@jonothan.dev">hey@jonothan.dev</a></p>
+        <p class="updated">Updated 5 December 2026</p>
       </Prose>
     </div>
   </div>
@@ -86,5 +26,9 @@ import Prose from "../../../components/Prose.astro";
 <style>
   .page {
     padding: 48px 0 64px;
+  }
+
+  .updated {
+    color: var(--ink-soft);
   }
 </style>
