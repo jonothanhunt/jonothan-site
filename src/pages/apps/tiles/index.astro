@@ -1,0 +1,113 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../../layouts/Base.astro";
+import TilesHead from "../../../components/TilesHead.astro";
+
+import photo from "../../../assets/apps/tiles/duo-inner-01-photo.jpg";
+import cosmos from "../../../assets/apps/tiles/iphone-6.9-01-cosmos-cosmos.jpg";
+import comets from "../../../assets/apps/tiles/iphone-6.9-02-comets.jpg";
+import bombs from "../../../assets/apps/tiles/iphone-6.9-04-bomb-bomb.jpg";
+
+const description =
+  "A fun match-three game with loads of visual effects and no ads. No pay to win. You can unlock all colour palettes for less than $1.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  name: "Tiles",
+  description,
+  url: "https://jonothan.dev/apps/tiles",
+  operatingSystem: "iOS",
+  applicationCategory: "GameApplication",
+  gamePlatform: "iPhone",
+  author: { "@type": "Person", name: "Jonothan Hunt", url: "https://jonothan.dev" },
+};
+
+// The photo first: the game on an iPhone Duo stood up like a laptop, the board
+// reflecting in the upright screen. Then three real frames from the game.
+const shots = [
+  { src: photo, alt: "Tiles on an iPhone Duo stood up like a laptop, the board reflecting in the upright screen" },
+  { src: cosmos, alt: "Two cosmos tiles swapped together, sending a colour wave across the board" },
+  { src: comets, alt: "Comets streaking across the board to their targets" },
+  { src: bombs, alt: "Two bombs swapped together, warping the board like a lens" },
+];
+---
+
+<Base title="Tiles" description={description} schema={schema}>
+  <div class="shell">
+    <TilesHead
+      title="Tiles"
+      lede={description}
+      current="overview"
+      specs={[
+        ["Platform", "iPhone · iPhone Duo"],
+        ["Ads", "None"],
+        ["Status", "App Store soon"],
+      ]}
+    />
+
+    <ul class="shots" aria-label="Screenshots">
+      {
+        shots.map(({ src, alt }, i) => (
+          <li class:list={["shots__item", i === 0 && "shots__item--lead"]}>
+            <Image
+              src={src}
+              alt={alt}
+              widths={i === 0 ? [480, 800, 1200] : [320, 560, 880]}
+              sizes={
+                i === 0
+                  ? "(min-width: 900px) 40vw, 100vw"
+                  : "(min-width: 900px) 20vw, 33vw"
+              }
+              loading={i === 0 ? "eager" : "lazy"}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .shots {
+    list-style: none;
+    padding: 0;
+    margin: var(--gap) 0 64px;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+
+  .shots__item--lead {
+    grid-column: 1 / -1;
+  }
+
+  .shots li {
+    display: flex;
+  }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Wide enough, the photo and the three frames sit in one row, sized so
+     all four come out the same height (the photo is squarer than a phone). */
+  @media (min-width: 900px) {
+    .shots {
+      grid-template-columns: 3fr 2fr 2fr 2fr;
+      align-items: stretch;
+    }
+    /* The columns get the heights within a few pixels; covering takes up
+       the rest, so the four bottoms line up exactly. */
+    .shots img {
+      height: 100%;
+      object-fit: cover;
+    }
+    .shots__item--lead {
+      grid-column: auto;
+    }
+  }
+</style>
