@@ -1,0 +1,102 @@
+---
+// The coloured header every /apps/tiles page opens with: a few spec rows, the
+// page's title, a line under it, and the three pages as pills, the current one
+// filled. One block so the splash, privacy and support pages read as a set.
+interface Props {
+  title: string;
+  lede: string;
+  current: "overview" | "privacy" | "support";
+  specs: [string, string][];
+}
+
+const { title, lede, current, specs } = Astro.props;
+
+const pages = [
+  { key: "overview", label: "Tiles", href: "/apps/tiles" },
+  { key: "support", label: "Support", href: "/apps/tiles/support" },
+  { key: "privacy", label: "Privacy", href: "/apps/tiles/privacy" },
+] as const;
+---
+
+<section class="block block--grape marks--all tiles-head">
+  <div class="tiles-head__specs">
+    {
+      specs.map(([k, v]) => (
+        <p class="spec">
+          <span>{k}</span>
+          <span class="spec__rule" aria-hidden="true" />
+          <span class="spec__val">{v}</span>
+        </p>
+      ))
+    }
+  </div>
+  <h1>{title}</h1>
+  <p class="lede">{lede}</p>
+  <nav class="tiles-head__links" aria-label="Tiles">
+    {
+      pages.map((p) => (
+        <a
+          class:list={["pill", "pill--blog", p.key === current && "pill--on"]}
+          href={p.href}
+          aria-current={p.key === current ? "page" : undefined}
+        >
+          {p.label}
+        </a>
+      ))
+    }
+    <slot />
+  </nav>
+</section>
+
+<style>
+  .tiles-head {
+    margin-top: var(--nav-space);
+    padding: var(--nf-pad) 28px;
+  }
+
+  .tiles-head__specs {
+    display: grid;
+    gap: 0.7em;
+    max-width: 24rem;
+    margin-bottom: 1.6em;
+  }
+
+  .tiles-head h1 {
+    max-width: 20ch;
+  }
+
+  .tiles-head .lede {
+    max-width: 34ch;
+    margin-top: 0.7em;
+  }
+
+  .tiles-head__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 1.8em;
+  }
+
+  /* On a block the pill's hairline disappears into the colour, so it gets a
+     solid ink edge and fills with paper on hover, as on the 404. Fixed inks,
+     because the block prints black whichever theme the page is in. The
+     current page stays filled with ink. */
+  .tiles-head .pill {
+    color: var(--ink-fixed);
+    box-shadow: inset 0 0 0 1px var(--ink-fixed);
+  }
+
+  @media (any-hover: hover) {
+    .tiles-head a.pill:not(.pill--on):hover {
+      background: var(--paper-fixed);
+      color: var(--ink-fixed);
+      box-shadow: inset 0 0 0 1px var(--ink-fixed);
+    }
+  }
+
+  .tiles-head .pill--on {
+    background: var(--ink-fixed);
+    color: var(--paper-fixed);
+    box-shadow: inset 0 0 0 1px var(--ink-fixed);
+  }
+</style>
