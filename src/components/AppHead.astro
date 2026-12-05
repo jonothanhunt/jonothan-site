@@ -1,56 +1,56 @@
 ---
-// The coloured header every /apps/tiles page opens with: the page's title, a
-// line under it, and the three pages as pills, the current one filled. One block so the splash, privacy and support pages read as a set.
+// The coloured header the /apps pages open with: the page's title, a line
+// under it, and a row of pills, the current page filled. One block so the
+// app pages and the shared support page read as a set.
+export interface Link {
+  label: string;
+  href: string;
+  current?: boolean;
+}
+
 interface Props {
   title: string;
   lede: string;
-  current: "overview" | "privacy" | "support";
+  links: Link[];
 }
 
-const { title, lede, current } = Astro.props;
-
-const pages = [
-  { key: "overview", label: "Tiles", href: "/apps/tiles" },
-  { key: "support", label: "Support", href: "/apps/tiles/support" },
-  { key: "privacy", label: "Privacy", href: "/apps/tiles/privacy" },
-] as const;
+const { title, lede, links } = Astro.props;
 ---
 
-<section class="block block--grape marks--all tiles-head">
+<section class="block block--grape marks--all app-head">
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
-  <nav class="tiles-head__links" aria-label="Tiles">
+  <nav class="app-head__links">
     {
-      pages.map((p) => (
+      links.map((l) => (
         <a
-          class:list={["pill", "pill--blog", p.key === current && "pill--on"]}
-          href={p.href}
-          aria-current={p.key === current ? "page" : undefined}
+          class:list={["pill", "pill--blog", l.current && "pill--on"]}
+          href={l.href}
+          aria-current={l.current ? "page" : undefined}
         >
-          {p.label}
+          {l.label}
         </a>
       ))
     }
-    <slot />
   </nav>
 </section>
 
 <style>
-  .tiles-head {
+  .app-head {
     margin-top: var(--nav-space);
     padding: var(--nf-pad) 28px;
   }
 
-  .tiles-head h1 {
+  .app-head h1 {
     max-width: 20ch;
   }
 
-  .tiles-head .lede {
+  .app-head .lede {
     max-width: 34ch;
     margin-top: 0.7em;
   }
 
-  .tiles-head__links {
+  .app-head__links {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -61,20 +61,20 @@ const pages = [
      solid ink edge and fills with paper on hover, as on the 404. Fixed inks,
      because the block prints black whichever theme the page is in. The
      current page stays filled with ink. */
-  .tiles-head .pill {
+  .app-head .pill {
     color: var(--ink-fixed);
     box-shadow: inset 0 0 0 1px var(--ink-fixed);
   }
 
   @media (any-hover: hover) {
-    .tiles-head a.pill:not(.pill--on):hover {
+    .app-head a.pill:not(.pill--on):hover {
       background: var(--paper-fixed);
       color: var(--ink-fixed);
       box-shadow: inset 0 0 0 1px var(--ink-fixed);
     }
   }
 
-  .tiles-head .pill--on {
+  .app-head .pill--on {
     background: var(--ink-fixed);
     color: var(--paper-fixed);
     box-shadow: inset 0 0 0 1px var(--ink-fixed);

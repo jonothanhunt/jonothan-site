@@ -1,7 +1,8 @@
 ---
 import { Image } from "astro:assets";
 import Base from "../../../layouts/Base.astro";
-import TilesHead from "../../../components/TilesHead.astro";
+import AppHead from "../../../components/AppHead.astro";
+import { tilesLinks } from "../../../lib/tiles-links";
 
 import photo from "../../../assets/apps/tiles/duo-inner-01-photo.jpg";
 import cosmos from "../../../assets/apps/tiles/iphone-6.9-01-cosmos-cosmos.jpg";
@@ -35,10 +36,10 @@ const shots = [
 
 <Base title="Tiles" description={description} schema={schema}>
   <div class="shell">
-    <TilesHead
+    <AppHead
       title="Tiles"
       lede={description}
-      current="overview"
+      links={tilesLinks("overview")}
     />
 
     <ul class="shots" aria-label="Screenshots">

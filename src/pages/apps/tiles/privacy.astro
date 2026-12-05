@@ -1,12 +1,13 @@
 ---
 import Base from "../../../layouts/Base.astro";
-import TilesHead from "../../../components/TilesHead.astro";
+import AppHead from "../../../components/AppHead.astro";
+import { tilesLinks } from "../../../lib/tiles-links";
 import Prose from "../../../components/Prose.astro";
 ---
 
 <Base title="Tiles privacy policy" description="Tiles collects no data.">
   <div class="shell">
-    <TilesHead title="Privacy" lede="Tiles collects no data." current="privacy" />
+    <AppHead title="Privacy" lede="Tiles collects no data." links={tilesLinks("privacy")} />
 
     <div class="page">
       <Prose>
