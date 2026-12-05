@@ -10,3 +10,6 @@
 # redirected somewhere that would also 404.
 /things       /blog          301
 /things/*     /blog/:splat   301
+
+# Support covers every app, so the Tiles-only page it started as points there.
+/apps/tiles/support  /apps/support  301
