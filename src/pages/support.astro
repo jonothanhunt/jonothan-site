@@ -1,0 +1,89 @@
+---
+import Base from "../layouts/Base.astro";
+import CopyEmail from "../components/CopyEmail.astro";
+import Desk from "../components/Desk.astro";
+---
+
+<Base
+  title="Support"
+  description="Support or questions about anything I've made: hey@jonothan.dev."
+>
+  <!-- The home page's contact block, desk and all, saying support instead.
+       One page for everything I've made, so it lives at the root. -->
+  <div class="shell">
+    <section class="support block block--sea marks--mail" aria-labelledby="support-h">
+      <div class="support__body">
+        <h1 id="support-h">Support</h1>
+        <p class="lede">
+          If you need any support or have questions about anything I&rsquo;ve
+          created, just reach out at <a href="mailto:hey@jonothan.dev">hey@jonothan.dev</a>
+        </p>
+        <CopyEmail variant="solo" />
+      </div>
+      <Desk />
+    </section>
+  </div>
+</Base>
+
+<style>
+  /* As .contact on the home page: the desk fills the panel edge to edge and
+     the copy sits over it; narrow, the desk is a band across the top and the
+     copy goes under it. `--desk-bleed` is the padding, handed to the desk so
+     it can bleed out over it. */
+  .support {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 8px;
+    min-height: 320px;
+    margin-block: var(--nav-space) 64px;
+    padding: 28px;
+    --desk-bleed: 28px;
+  }
+
+  .support :global(.desk) {
+    order: -1;
+  }
+
+  @media (min-width: 768px) {
+    .support {
+      min-height: 360px;
+      padding: 40px;
+      --desk-bleed: 40px;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .support {
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0;
+    }
+  }
+
+  .support__body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: 42ch;
+  }
+
+  .support__body :global(.copy) {
+    margin-top: 16px;
+  }
+
+  .support__body .lede {
+    text-wrap: pretty;
+  }
+
+  .support__body .lede a {
+    color: inherit;
+  }
+</style>

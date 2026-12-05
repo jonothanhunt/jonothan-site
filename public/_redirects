@@ -11,5 +11,7 @@
 /things       /blog          301
 /things/*     /blog/:splat   301
 
-# Support covers every app, so the Tiles-only page it started as points there.
-/apps/tiles/support  /apps/support  301
+# Support covers everything I've made, so it lives at /support; the app-only
+# pages it started as point there.
+/apps/support        /support  301
+/apps/tiles/support  /support  301
