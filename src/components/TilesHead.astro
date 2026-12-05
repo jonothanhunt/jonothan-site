@@ -1,15 +1,13 @@
 ---
-// The coloured header every /apps/tiles page opens with: optional spec rows, the
-// page's title, a line under it, and the three pages as pills, the current one
-// filled. One block so the splash, privacy and support pages read as a set.
+// The coloured header every /apps/tiles page opens with: the page's title, a
+// line under it, and the three pages as pills, the current one filled. One block so the splash, privacy and support pages read as a set.
 interface Props {
   title: string;
   lede: string;
   current: "overview" | "privacy" | "support";
-  specs?: [string, string][];
 }
 
-const { title, lede, current, specs = [] } = Astro.props;
+const { title, lede, current } = Astro.props;
 
 const pages = [
   { key: "overview", label: "Tiles", href: "/apps/tiles" },
@@ -19,19 +17,6 @@ const pages = [
 ---
 
 <section class="block block--grape marks--all tiles-head">
-  {specs.length > 0 && (
-  <div class="tiles-head__specs">
-    {
-      specs.map(([k, v]) => (
-        <p class="spec">
-          <span>{k}</span>
-          <span class="spec__rule" aria-hidden="true" />
-          <span class="spec__val">{v}</span>
-        </p>
-      ))
-    }
-  </div>
-  )}
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
   <nav class="tiles-head__links" aria-label="Tiles">
@@ -54,13 +39,6 @@ const pages = [
   .tiles-head {
     margin-top: var(--nav-space);
     padding: var(--nf-pad) 28px;
-  }
-
-  .tiles-head__specs {
-    display: grid;
-    gap: 0.7em;
-    max-width: 24rem;
-    margin-bottom: 1.6em;
   }
 
   .tiles-head h1 {
