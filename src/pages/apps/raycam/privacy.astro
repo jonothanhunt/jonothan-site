@@ -2,12 +2,13 @@
 import Base from "../../../layouts/Base.astro";
 import AppHead from "../../../components/AppHead.astro";
 import { raycamLinks } from "../../../lib/raycam-links";
+import icon from "../../../assets/apps/raycam/icon.png";
 import Prose from "../../../components/Prose.astro";
 ---
 
 <Base title="RayCam privacy policy" description="RayCam collects no data.">
   <div class="shell">
-    <AppHead title="Privacy" lede="RayCam collects no data." links={raycamLinks("privacy")} />
+    <AppHead icon={icon} title="Privacy" lede="RayCam collects no data." links={raycamLinks("privacy")} />
 
     <div class="page">
       <Prose>

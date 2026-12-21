@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import Base from "../../../layouts/Base.astro";
 import AppHead from "../../../components/AppHead.astro";
 import { raycamLinks } from "../../../lib/raycam-links";
+import icon from "../../../assets/apps/raycam/icon.png";
 
 import experimental from "../../../assets/apps/raycam/experimental.jpg";
 import anaglyph from "../../../assets/apps/raycam/anaglyph.jpg";
@@ -35,7 +36,7 @@ const shots = [
 
 <Base title="RayCam" description={description} schema={schema}>
   <div class="shell">
-    <AppHead title="RayCam" lede={description} links={raycamLinks("overview")} />
+    <AppHead icon={icon} title="RayCam" lede={description} links={raycamLinks("overview")} />
 
     <ul class="shots" aria-label="Photos developed in RayCam">
       {

@@ -1,4 +1,7 @@
 ---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
 // The coloured header the /apps pages open with: the page's title, a line
 // under it, and a row of pills, the current page filled. One block so the
 // app pages and the shared support page read as a set.
@@ -12,12 +15,15 @@ interface Props {
   title: string;
   lede: string;
   links: Link[];
+  /** The app's icon, shown above the title. */
+  icon?: ImageMetadata;
 }
 
-const { title, lede, links } = Astro.props;
+const { title, lede, links, icon } = Astro.props;
 ---
 
 <section class="block block--grape marks--all app-head">
+  {icon && <Image class="app-head__icon" src={icon} alt="" widths={[96, 192]} sizes="96px" loading="eager" />}
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
   <nav class="app-head__links">
@@ -39,6 +45,14 @@ const { title, lede, links } = Astro.props;
   .app-head {
     margin-top: var(--nav-space);
     padding: var(--nf-pad) 28px;
+  }
+
+  /* The icon as rendered by Icon Composer (its own rounded shape and glass). */
+  .app-head__icon {
+    display: block;
+    width: 96px;
+    height: 96px;
+    margin-bottom: 20px;
   }
 
   .app-head h1 {
