@@ -1,0 +1,79 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../../layouts/Base.astro";
+import AppHead from "../../../components/AppHead.astro";
+import { raycamLinks } from "../../../lib/raycam-links";
+
+import experimental from "../../../assets/apps/raycam/experimental.jpg";
+import anaglyph from "../../../assets/apps/raycam/anaglyph.jpg";
+import blueprint from "../../../assets/apps/raycam/blueprint.jpg";
+import kaleidoscope from "../../../assets/apps/raycam/kaleidoscope.jpg";
+
+const description =
+  "Project your photos through glass, gels, masks and diffusers, then develop them on real film stocks. Every ray is traced.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "RayCam",
+  description,
+  url: "https://jonothan.dev/apps/raycam",
+  operatingSystem: "iOS",
+  applicationCategory: "PhotographyApplication",
+  author: { "@type": "Person", name: "Jonothan Hunt", url: "https://jonothan.dev" },
+};
+
+// One photo developed through four of the app's built-in scenes, rendered by
+// the app's own tracer and film code.
+const shots = [
+  { src: experimental, alt: "A crystal shard and a rainbow gel throwing dark shapes and colour over a night street" },
+  { src: anaglyph, alt: "The same street split into red and cyan, like an anaglyph" },
+  { src: blueprint, alt: "The street printed in Prussian blue on cyanotype paper" },
+  { src: kaleidoscope, alt: "The street repeated in faint copies through a kaleidoscope" },
+];
+---
+
+<Base title="RayCam" description={description} schema={schema}>
+  <div class="shell">
+    <AppHead title="RayCam" lede={description} links={raycamLinks("overview")} />
+
+    <ul class="shots" aria-label="Photos developed in RayCam">
+      {
+        shots.map(({ src, alt }, i) => (
+          <li>
+            <Image
+              src={src}
+              alt={alt}
+              widths={[480, 800, 1200]}
+              sizes="(min-width: 900px) 50vw, 100vw"
+              loading={i < 2 ? "eager" : "lazy"}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .shots {
+    list-style: none;
+    padding: 0;
+    margin: var(--gap) 0 64px;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: 1fr;
+  }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 700px) {
+    .shots {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
