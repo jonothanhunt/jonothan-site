@@ -1,0 +1,36 @@
+---
+import Base from "../../../layouts/Base.astro";
+import AppHead from "../../../components/AppHead.astro";
+import { orbRunnerLinks } from "../../../lib/orb-runner-links";
+import icon from "../../../assets/apps/orb-runner/icon.png";
+import Prose from "../../../components/Prose.astro";
+---
+
+<Base title="Orb Runner privacy policy" description="Orb Runner collects no data.">
+  <div class="shell">
+    <AppHead icon={icon} title="Privacy" lede="Orb Runner collects no data." links={orbRunnerLinks("privacy")} />
+
+    <div class="page">
+      <Prose>
+        <p>No ads, no analytics, no tracking, no accounts. Orb Runner plays entirely offline.</p>
+        <p>Your scores, tokens and settings stay on your device. Deleting the app deletes them.</p>
+        <p>
+          With headphones that support it, sound turns with your head. iOS does this itself; your
+          head movements are never recorded or sent anywhere.
+        </p>
+        <p>Questions: <a href="mailto:hey@jonothan.dev">hey@jonothan.dev</a></p>
+        <p class="updated">Updated 26 December 2026</p>
+      </Prose>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page {
+    padding: 48px 0 64px;
+  }
+
+  .updated {
+    color: var(--ink-soft);
+  }
+</style>

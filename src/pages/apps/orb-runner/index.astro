@@ -1,0 +1,110 @@
+---
+import { Image } from "astro:assets";
+import Base from "../../../layouts/Base.astro";
+import AppHead from "../../../components/AppHead.astro";
+import { orbRunnerLinks } from "../../../lib/orb-runner-links";
+import icon from "../../../assets/apps/orb-runner/icon.png";
+
+import lead from "../../../assets/apps/orb-runner/duo-01.jpg";
+import one from "../../../assets/apps/orb-runner/iphone-01.jpg";
+import two from "../../../assets/apps/orb-runner/iphone-02.jpg";
+import three from "../../../assets/apps/orb-runner/iphone-03.jpg";
+
+const description =
+  "Roll a marble over endless glowing hills. Dive down the slopes, fly off the tops and hit the fireworks. No ads and nothing to buy.";
+
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  name: "Orb Runner",
+  description,
+  url: "https://jonothan.dev/apps/orb-runner",
+  operatingSystem: "iOS",
+  applicationCategory: "GameApplication",
+  gamePlatform: "iPhone",
+  author: { "@type": "Person", name: "Jonothan Hunt", url: "https://jonothan.dev" },
+};
+
+// The game open on an iPhone Duo, then three frames from an iPhone.
+const shots = [
+  { src: lead, alt: "A marble racing past a gold token towards ten bowling pins on neon hills" },
+  { src: one, alt: "A glass marble rolling past glowing rings towards a rack of bowling pins" },
+  { src: two, alt: "A marble with a rubber duck inside skimming across a lake, with rainbow hills behind" },
+  { src: three, alt: "A marble bursting off a striped pink and gold hill" },
+];
+---
+
+<Base title="Orb Runner" description={description} schema={schema}>
+  <div class="shell">
+    <AppHead
+      icon={icon}
+      title="Orb Runner"
+      lede={description}
+      links={orbRunnerLinks("overview")}
+    />
+
+    <ul class="shots" aria-label="Screenshots">
+      {
+        shots.map(({ src, alt }, i) => (
+          <li class:list={["shots__item", i === 0 && "shots__item--lead"]}>
+            <Image
+              src={src}
+              alt={alt}
+              widths={i === 0 ? [480, 800, 1200] : [320, 560, 880]}
+              sizes={
+                i === 0
+                  ? "(min-width: 900px) 40vw, 100vw"
+                  : "(min-width: 900px) 20vw, 33vw"
+              }
+              loading={i === 0 ? "eager" : "lazy"}
+            />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .shots {
+    list-style: none;
+    padding: 0;
+    margin: var(--gap) 0 64px;
+    display: grid;
+    gap: var(--gap);
+    grid-template-columns: repeat(3, 1fr);
+    align-items: start;
+  }
+
+  .shots__item--lead {
+    grid-column: 1 / -1;
+  }
+
+  .shots li {
+    display: flex;
+  }
+
+  .shots img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Wide enough, the Duo and the three phones sit in one row, sized so
+     all four come out the same height (the Duo is squarer than a phone). */
+  @media (min-width: 900px) {
+    .shots {
+      grid-template-columns: 3fr 2fr 2fr 2fr;
+      align-items: stretch;
+    }
+    /* The columns get the heights within a few pixels; covering takes up
+       the rest, so the four bottoms line up exactly. */
+    .shots img {
+      height: 100%;
+      object-fit: cover;
+    }
+    .shots__item--lead {
+      grid-column: auto;
+    }
+  }
+</style>
