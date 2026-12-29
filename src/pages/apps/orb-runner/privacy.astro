@@ -1,14 +1,14 @@
 ---
 import Base from "../../../layouts/Base.astro";
 import AppHead from "../../../components/AppHead.astro";
-import { orbRunnerLinks } from "../../../lib/orb-runner-links";
+import { appLinks } from "../../../lib/app-links";
 import icon from "../../../assets/apps/orb-runner/icon.png";
 import Prose from "../../../components/Prose.astro";
 ---
 
 <Base title="Orb Runner privacy policy" description="Orb Runner collects no data.">
   <div class="shell">
-    <AppHead icon={icon} title="Privacy" lede="Orb Runner collects no data." links={orbRunnerLinks("privacy")} />
+    <AppHead icon={icon} title="Privacy" lede="Orb Runner collects no data." links={appLinks("orb-runner", "privacy")} />
 
     <div class="page">
       <Prose>

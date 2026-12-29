@@ -18,6 +18,25 @@ export const ENABLED = true;
 export const LEVELS = 2;
 
 /**
+ * The same for footage: a card's looping video, and the still under it.
+ *
+ * A duotone card prints in one ink, so eight colours are plenty and running
+ * bright only makes it punchier. Footage is shown in its own colours, where
+ * both are faults: skies went to white and orange went to yellow. Four levels
+ * is sixty-four colours, and the mix is worked out in light rather than in
+ * code values, because half of a patch lit is a good deal brighter than half
+ * grey. It comes out as bright as the footage and blown out only where that is.
+ *
+ * `dither="footage"` asks for it. src/components/DitherVideo.astro does the
+ * same sum in a shader, and the two have to agree or the still jumps when the
+ * video takes over.
+ */
+export const FOOTAGE = { levels: 4, saturation: 1.1 };
+
+/** The still's scale, for dots the size the shader draws on the lead card. */
+export const FOOTAGE_SCALE = 0.31;
+
+/**
  * How much smaller the file is than the space it fills.
  *
  * The single biggest lever, on both looks and weight, and they pull the same

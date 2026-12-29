@@ -1,0 +1,189 @@
+---
+/**
+ * A looping video, dithered in the browser.
+ *
+ * The site's photographs are dithered at build time and shipped lossless,
+ * because a lossy codec smears a field of single-pixel dots. A video can't
+ * afford that: dithered before it was encoded, every frame is noise and the
+ * file is enormous. So the file is an ordinary small one, and the dots are
+ * drawn here, by a shader doing what src/lib/image-service.mjs does for
+ * footage — same matrix, same levels, same sum (see FOOTAGE in
+ * src/lib/dither-images.mjs). The dither also hides the
+ * compression, which is what lets the file be as small as it is.
+ *
+ * Nothing is fetched until the card is near the screen, or, for reduced
+ * motion and Save-Data, until its button is pressed. The still underneath is only hidden once a
+ * frame has been drawn, so anything that goes wrong leaves the still.
+ */
+interface Props {
+  /** Tried in order; the first the browser can play is the one it fetches. */
+  sources: { small: string; large: string; type: string }[];
+  class?: string;
+}
+const { sources, class: className } = Astro.props;
+---
+
+<canvas
+  class:list={["is-dithered", className]}
+  data-dither-video={JSON.stringify(sources)}
+  aria-hidden="true"
+  hidden></canvas>
+
+<script>
+  import { loopVideo } from "../lib/looping-video";
+
+  import { FOOTAGE } from "../lib/dither-images.mjs";
+
+  const REST = FOOTAGE.saturation;
+  const HELD = 1.5;
+
+  const VERT = `attribute vec2 p; varying vec2 uv;
+void main() { uv = p * 0.5 + 0.5; gl_Position = vec4(p, 0.0, 1.0); }`;
+
+  // `cover` is the fraction of the frame on show, as object-fit: cover.
+  // bayer() builds the 8x8 matrix out of the 2x2 one, three times over.
+  // `boost` is saturation, and goes before the dither, while there is still a
+  // smooth picture to push.
+  const FRAG = `precision highp float;
+varying vec2 uv; uniform sampler2D frame; uniform vec2 cover; uniform float height; uniform float boost;
+float bayer2(vec2 a) { a = mod(floor(a), 2.0); return mod(2.0 * a.x + 3.0 * a.y, 4.0); }
+float bayer(vec2 a) {
+  return (16.0 * bayer2(a) + 4.0 * bayer2(a / 2.0) + bayer2(a / 4.0) + 0.5) / 64.0;
+}
+void main() {
+  vec2 at = (uv - 0.5) * cover + 0.5;
+  vec3 c = texture2D(frame, vec2(at.x, 1.0 - at.y)).rgb;
+  float t = bayer(vec2(gl_FragCoord.x, height - gl_FragCoord.y));
+  c = clamp(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, boost), 0.0, 1.0);
+  const float steps = ${(FOOTAGE.levels - 1).toFixed(1)};
+  vec3 lower = min(floor(c * steps), steps - 1.0);
+  vec3 from = pow(lower / steps, vec3(2.2));
+  vec3 to = pow((lower + 1.0) / steps, vec3(2.2));
+  vec3 mixed = (pow(c, vec3(2.2)) - from) / (to - from);
+  gl_FragColor = vec4((lower + step(vec3(t), mixed)) / steps, 1.0);
+}`;
+
+  function start(canvas: HTMLCanvasElement) {
+    const box = canvas.parentElement!;
+    const video = document.createElement("video");
+    const sources: { small: string; large: string; type: string }[] =
+      JSON.parse(canvas.dataset.ditherVideo!);
+    const source = sources.find((s) => video.canPlayType(s.type) === "probably");
+    const gl = canvas.getContext("webgl", {
+      alpha: false,
+      antialias: false,
+      depth: false,
+      powerPreference: "low-power",
+    });
+    if (!source || !gl) return;
+
+    const program = gl.createProgram()!;
+    for (const [type, code] of [
+      [gl.VERTEX_SHADER, VERT],
+      [gl.FRAGMENT_SHADER, FRAG],
+    ] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, code);
+      gl.compileShader(shader);
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return;
+    gl.useProgram(program);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const p = gl.getAttribLocation(program, "p");
+    gl.enableVertexAttribArray(p);
+    gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    for (const [key, value] of [
+      [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+      [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+      [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    ])
+      gl.texParameteri(gl.TEXTURE_2D, key, value);
+    const cover = gl.getUniformLocation(program, "cover");
+    const height = gl.getUniformLocation(program, "height");
+    const boost = gl.getUniformLocation(program, "boost");
+    gl.uniform1f(boost, REST);
+
+    /* A dot is a whole number of device pixels, a little under one and a
+       half css pixels or as near as that comes, so denser screens get finer dots. A fraction would
+       make some dots wider than others, which on a still is a faint plaid and
+       on something moving is a shimmer. So the canvas is rounded up to whole
+       dots and the card trims what hangs over. */
+    const resize = () => {
+      const dot = Math.max(1, Math.round(devicePixelRatio * 1.4));
+      const w = Math.max(1, Math.ceil((box.clientWidth * devicePixelRatio) / dot));
+      const h = Math.max(1, Math.ceil((box.clientHeight * devicePixelRatio) / dot));
+      canvas.style.width = `${(w * dot) / devicePixelRatio}px`;
+      canvas.style.height = `${(h * dot) / devicePixelRatio}px`;
+      if (canvas.width === w && canvas.height === h) return;
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+      gl.uniform1f(height, h);
+      const ratio = w / h / (video.videoWidth / video.videoHeight);
+      gl.uniform2f(cover, Math.min(1, ratio), Math.min(1, 1 / ratio));
+    };
+
+    const draw = () => {
+      if (video.readyState < 2 || gl.isContextLost()) return;
+      resize();
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if (canvas.hidden) {
+        canvas.hidden = false;
+        box.dataset.playing = "";
+      }
+    };
+
+    // One draw per frame of video rather than per frame of screen.
+    const tick = () => {
+      draw();
+      video.requestVideoFrameCallback(tick);
+    };
+
+    // Always in colour, and more so while it is held.
+    if (matchMedia("(any-hover: hover)").matches)
+      for (const [type, on] of [["mouseenter", HELD], ["mouseleave", REST]] as const)
+        box.addEventListener(type, () => {
+          gl.uniform1f(boost, on);
+          draw();
+        });
+
+    canvas.addEventListener("webglcontextlost", () => {
+      video.pause();
+      canvas.hidden = true;
+      delete box.dataset.playing;
+    });
+
+    video.requestVideoFrameCallback(tick);
+    loopVideo(video, {
+      box,
+      button: box.parentElement!.querySelector<HTMLButtonElement>("[data-play-toggle]")!,
+      // In dots, not pixels: a phone's card is under 400 of them across, and
+      // even the big one hides anything finer than about 560 in the dither.
+      src: box.clientWidth > 480 ? source.large : source.small,
+    });
+    new ResizeObserver(draw).observe(box);
+  }
+
+  /* After the page, never alongside it: compiling the shader and fetching the
+     video both wait for everything the reader is already looking at. */
+  const idle =
+    window.requestIdleCallback ?? ((fn: () => void) => setTimeout(fn, 200));
+  const begin = () =>
+    idle(
+      () =>
+        document
+          .querySelectorAll<HTMLCanvasElement>("canvas[data-dither-video]")
+          .forEach(start),
+      { timeout: 1500 },
+    );
+  if ("requestVideoFrameCallback" in HTMLVideoElement.prototype) {
+    if (document.readyState === "complete") begin();
+    else addEventListener("load", begin, { once: true });
+  }
+</script>

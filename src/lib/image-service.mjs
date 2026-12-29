@@ -1,6 +1,6 @@
 import sharpService from "astro/assets/services/sharp";
 import sharp from "sharp";
-import { FORMAT, LEVELS } from "./dither-images.mjs";
+import { FOOTAGE, FORMAT, LEVELS } from "./dither-images.mjs";
 
 /**
  * Astro's sharp service, with an ordered dither on the way out.
@@ -75,6 +75,34 @@ function ditherRGB(rgb, width, height, { levels, gamma = 0.85, contrast = 1.1 })
   return out;
 }
 
+const toLight = (v) => Math.pow(v, 2.2);
+
+/** Ordered dither that keeps the picture's own brightness: see FOOTAGE. */
+function ditherFootage(rgb, width, height, { levels, saturation }) {
+  const steps = levels - 1;
+  const out = Buffer.alloc(width * height * 3);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const t = threshold(x, y);
+      const i = (y * width + x) * 3;
+      const luma =
+        (0.2126 * rgb[i] + 0.7152 * rgb[i + 1] + 0.0722 * rgb[i + 2]) / 255;
+      for (let c = 0; c < 3; c++) {
+        const v = Math.min(
+          1,
+          Math.max(0, luma + (rgb[i + c] / 255 - luma) * saturation),
+        );
+        const lower = Math.min(steps - 1, Math.floor(v * steps));
+        const from = toLight(lower / steps);
+        const to = toLight((lower + 1) / steps);
+        const step = lower + ((toLight(v) - from) / (to - from) > t ? 1 : 0);
+        out[i + c] = Math.round((step / steps) * 255);
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * `crop: [left, right]` — a vertical slice of the source, as fractions of its
  * width, cut *before* anything else happens to it.
@@ -108,14 +136,17 @@ export default {
     let url = sharpService.getURL(options, imageConfig);
     // A plain string means the service declined to process it at all.
     if (typeof url !== "string" || !url.includes("?")) return url;
-    if (options.dither) url += "&dither=1";
+    if (options.dither)
+      url += `&dither=${options.dither === "footage" ? "footage" : 1}`;
     if (options.crop) url += `&crop=${options.crop.join(",")}`;
     return url;
   },
 
   parseURL(url, imageConfig) {
     const transform = sharpService.parseURL(url, imageConfig);
-    if (transform && url.searchParams.get("dither")) transform.dither = true;
+    const dither = url.searchParams.get("dither");
+    if (transform && dither)
+      transform.dither = dither === "footage" ? dither : true;
     const crop = url.searchParams.get("crop");
     if (transform && crop) transform.crop = crop.split(",").map(Number);
     return transform;
@@ -149,7 +180,10 @@ export default {
       .raw()
       .toBuffer({ resolveWithObject: true });
 
-    const dithered = ditherRGB(data, info.width, info.height, { levels: LEVELS });
+    const dithered =
+      transform.dither === "footage"
+        ? ditherFootage(data, info.width, info.height, FOOTAGE)
+        : ditherRGB(data, info.width, info.height, { levels: LEVELS });
 
     /* Lossless, and WebP rather than an indexed PNG: measured across four
        sizes and three depths, lossless WebP came out smaller every time, by

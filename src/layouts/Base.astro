@@ -17,6 +17,8 @@ interface Props {
   schema?: Record<string, unknown>;
   /** atproto record id for this page, if it has one. */
   atprotoTid?: string;
+  /** Offers this app in Safari on an iPhone or iPad: Apple's Smart App Banner. */
+  appStoreId?: string;
 }
 
 const {
@@ -27,6 +29,7 @@ const {
   publishedTime,
   schema,
   atprotoTid,
+  appStoreId,
 } = Astro.props;
 
 const ATPROTO_DID =
@@ -57,6 +60,7 @@ const person = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {appStoreId && <meta name="apple-itunes-app" content={`app-id=${appStoreId}`} />}
 
     <!-- Fonts are render-critical, so fetch them alongside the CSS. Both
          JetBrains Mono faces are preloaded: the layout is drawn from the

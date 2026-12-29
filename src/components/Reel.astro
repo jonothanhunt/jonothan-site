@@ -1,0 +1,73 @@
+---
+/**
+ * An app's demo reel, the full width of the page under its header.
+ *
+ * In the 21:9 shape of the App Store's product page header, and undithered
+ * like the screenshots, because here it is showing what the app looks like.
+ *
+ * It plays by itself, silent and looping, except for reduced motion and
+ * Save-Data: see src/lib/looping-video.ts.
+ */
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import PlayToggle from "./PlayToggle.astro";
+
+interface Props {
+  /** Tried in order; the first the browser can play is the one it fetches. */
+  sources: { small: string; large: string; type: string }[];
+  /** The first frame, shown until the video plays. */
+  poster: ImageMetadata;
+  label: string;
+}
+const { sources, poster, label } = Astro.props;
+const still = await getImage({ src: poster, width: 1600, format: "webp" });
+---
+
+<div class="reel">
+  <video
+    data-reel={JSON.stringify(sources)}
+    poster={still.src}
+    width="1600"
+    height="686"
+    aria-label={label}
+    muted
+    loop
+    playsinline
+    preload="none"></video>
+  <PlayToggle />
+</div>
+
+<style>
+  .reel {
+    position: relative;
+    margin-top: var(--gap);
+  }
+
+  .reel video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1600 / 686;
+    object-fit: cover;
+  }
+</style>
+
+<script>
+  import { loopVideo } from "../lib/looping-video";
+
+  document
+    .querySelectorAll<HTMLVideoElement>("video[data-reel]")
+    .forEach((video) => {
+      const sources: { small: string; large: string; type: string }[] =
+        JSON.parse(video.dataset.reel!);
+      const source = sources.find((s) => video.canPlayType(s.type) === "probably");
+      if (!source) return;
+      const box = video.parentElement!;
+      loopVideo(video, {
+        box,
+        button: box.querySelector<HTMLButtonElement>("[data-play-toggle]")!,
+        src:
+          video.clientWidth * devicePixelRatio > 1200 ? source.large : source.small,
+      });
+    });
+</script>

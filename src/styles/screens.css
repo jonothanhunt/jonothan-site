@@ -1,0 +1,19 @@
+/* Screenshots with the corners of the screen they came off.
+   ---
+   From the device profiles in Xcode, in points: each radius over the screen's
+   width, then over its height, so it scales with the picture. The iPhone Duo's
+   outer screen is nearly square down the hinge side and round on the other. */
+.screen--duo {
+  border-radius: calc(8 / 466 * 100%) calc(59 / 466 * 100%) calc(59 / 466 * 100%) calc(8 / 466 * 100%) /
+    calc(8 / 678 * 100%) calc(59 / 678 * 100%) calc(59 / 678 * 100%) calc(8 / 678 * 100%);
+}
+
+/* iPhone 17 Pro: 402 x 874 */
+.screen--pro {
+  border-radius: calc(62 / 402 * 100%) / calc(62 / 874 * 100%);
+}
+
+/* iPhone 17 Pro Max: 440 x 956 */
+.screen--pro-max {
+  border-radius: calc(62 / 440 * 100%) / calc(62 / 956 * 100%);
+}

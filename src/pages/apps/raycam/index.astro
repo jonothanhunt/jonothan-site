@@ -2,13 +2,18 @@
 import { Image } from "astro:assets";
 import Base from "../../../layouts/Base.astro";
 import AppHead from "../../../components/AppHead.astro";
-import { raycamLinks } from "../../../lib/raycam-links";
+import AppStoreCredit from "../../../components/AppStoreCredit.astro";
+import { APP_STORE_IDS, appStoreUrl } from "../../../lib/app-store";
+import { appLinks } from "../../../lib/app-links";
 import icon from "../../../assets/apps/raycam/icon.png";
 
+import hero from "../../../assets/apps/raycam/hero.jpg";
 import experimental from "../../../assets/apps/raycam/experimental.jpg";
 import anaglyph from "../../../assets/apps/raycam/anaglyph.jpg";
 import blueprint from "../../../assets/apps/raycam/blueprint.jpg";
 import kaleidoscope from "../../../assets/apps/raycam/kaleidoscope.jpg";
+
+const appStoreId = APP_STORE_IDS.raycam;
 
 const description =
   "Project your photos through glass, gels and diffusers, then develop them on real film stocks using ray tracing.";
@@ -20,6 +25,7 @@ const schema = {
   description,
   url: "https://jonothan.dev/apps/raycam",
   operatingSystem: "iOS",
+  installUrl: appStoreUrl(appStoreId),
   applicationCategory: "PhotographyApplication",
   author: { "@type": "Person", name: "Jonothan Hunt", url: "https://jonothan.dev" },
 };
@@ -34,9 +40,18 @@ const shots = [
 ];
 ---
 
-<Base title="RayCam" description={description} schema={schema}>
+<Base title="RayCam" description={description} schema={schema} appStoreId={appStoreId}>
   <div class="shell">
-    <AppHead icon={icon} title="RayCam" lede={description} links={raycamLinks("overview")} />
+    <AppHead icon={icon} title="RayCam" lede={description} links={appLinks("raycam", "overview")} appStoreId={appStoreId} />
+
+    <Image
+      class="hero"
+      src={hero}
+      alt="RayCam on four iPhones: orbiting the glass, moving a shard, choosing a film and previewing the photo"
+      widths={[800, 1200, 1600, 2400]}
+      sizes="100vw"
+      loading="eager"
+    />
 
     <ul class="shots" aria-label="Photos developed in RayCam">
       {
@@ -53,10 +68,19 @@ const shots = [
         ))
       }
     </ul>
+
+    <AppStoreCredit />
   </div>
 </Base>
 
 <style>
+  .hero {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: var(--gap);
+  }
+
   .shots {
     list-style: none;
     padding: 0;

@@ -1,14 +1,14 @@
 ---
 import { Image } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import { appStoreUrl } from "../lib/app-store";
+import badge from "../assets/apps/app-store-badge.svg?url";
 
 // The coloured header the /apps pages open with: the page's title, a line
-// under it, and a row of pills, the current page filled. One block so the
-// app pages and the shared support page read as a set.
+// under it, and a row of pills to the pages around it.
 export interface Link {
   label: string;
   href: string;
-  current?: boolean;
 }
 
 interface Props {
@@ -17,28 +17,38 @@ interface Props {
   links: Link[];
   /** The app's icon, shown above the title. */
   icon?: ImageMetadata;
+  /** Shows the App Store badge, linked to this app. */
+  appStoreId?: string;
 }
 
-const { title, lede, links, icon } = Astro.props;
+const { title, lede, links, icon, appStoreId } = Astro.props;
 ---
 
 <section class="block block--grape marks--all app-head">
   {icon && <Image class="app-head__icon" src={icon} alt="" widths={[96, 192]} sizes="96px" loading="eager" />}
   <h1>{title}</h1>
   <p class="lede">{lede}</p>
-  <nav class="app-head__links">
+  <div class="app-head__actions">
     {
-      links.map((l) => (
-        <a
-          class:list={["pill", "pill--blog", l.current && "pill--on"]}
-          href={l.href}
-          aria-current={l.current ? "page" : undefined}
-        >
-          {l.label}
+      appStoreId && (
+        <a class="app-head__store" href={appStoreUrl(appStoreId)}>
+          <img src={badge} alt={`Download ${title} on the App Store`} width="120" height="40" />
         </a>
-      ))
+      )
     }
-  </nav>
+    <nav class="app-head__links">
+      {
+        links.map((l) => (
+          <a
+            class="pill pill--blog"
+            href={l.href}
+          >
+            {l.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
 </section>
 
 <style>
@@ -64,33 +74,70 @@ const { title, lede, links, icon } = Astro.props;
     margin-top: 0.7em;
   }
 
+  /* The badge with the pills to its right, or under it where they won't fit. */
+  .app-head__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-top: 1.8em;
+  }
+
+  /* Apple's own artwork, which its guidelines want left exactly as it is: no
+     hover state, no shadow, a quarter of its height kept clear around it and
+     never under 40px tall. The height is a pill's, so the row lines up. */
+  .app-head__store {
+    display: block;
+  }
+
+  .app-head__store img {
+    display: block;
+    width: auto;
+    height: 44px;
+  }
+
   .app-head__links {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 1.8em;
+  }
+
+  /* Small enough on a phone that whatever comes next, the reel usually, starts
+     on the first screen. */
+  @media (max-width: 767px) {
+    .app-head {
+      padding: 24px 20px;
+    }
+
+    .app-head__icon {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 14px;
+    }
+
+    .app-head .lede {
+      font-size: 1.0625rem;
+    }
+
+    .app-head__actions {
+      gap: 12px;
+      margin-top: 20px;
+    }
   }
 
   /* On a block the pill's hairline disappears into the colour, so it gets a
      solid ink edge and fills with paper on hover, as on the 404. Fixed inks,
-     because the block prints black whichever theme the page is in. The
-     current page stays filled with ink. */
+     because the block prints black whichever theme the page is in. */
   .app-head .pill {
     color: var(--ink-fixed);
     box-shadow: inset 0 0 0 1px var(--ink-fixed);
   }
 
   @media (any-hover: hover) {
-    .app-head a.pill:not(.pill--on):hover {
+    .app-head a.pill:hover {
       background: var(--paper-fixed);
       color: var(--ink-fixed);
       box-shadow: inset 0 0 0 1px var(--ink-fixed);
     }
-  }
-
-  .app-head .pill--on {
-    background: var(--ink-fixed);
-    color: var(--paper-fixed);
-    box-shadow: inset 0 0 0 1px var(--ink-fixed);
   }
 </style>

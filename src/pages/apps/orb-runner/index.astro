@@ -1,8 +1,12 @@
 ---
 import { Image } from "astro:assets";
+import "../../../styles/screens.css";
 import Base from "../../../layouts/Base.astro";
 import AppHead from "../../../components/AppHead.astro";
-import { orbRunnerLinks } from "../../../lib/orb-runner-links";
+import Reel from "../../../components/Reel.astro";
+import AppStoreCredit from "../../../components/AppStoreCredit.astro";
+import { APP_STORE_IDS, appStoreUrl } from "../../../lib/app-store";
+import { appLinks } from "../../../lib/app-links";
 import icon from "../../../assets/apps/orb-runner/icon.png";
 
 import lead from "../../../assets/apps/orb-runner/duo-01.jpg";
@@ -10,8 +14,16 @@ import one from "../../../assets/apps/orb-runner/iphone-01.jpg";
 import two from "../../../assets/apps/orb-runner/iphone-02.jpg";
 import three from "../../../assets/apps/orb-runner/iphone-03.jpg";
 
+import reelStill from "../../../assets/apps/orb-runner/reel.jpg";
+import reelAv1 from "../../../assets/apps/orb-runner/reel-1600-av1.webm?url";
+import reelAv1Small from "../../../assets/apps/orb-runner/reel-960-av1.webm?url";
+import reelVp9 from "../../../assets/apps/orb-runner/reel-1600-vp9.webm?url";
+import reelVp9Small from "../../../assets/apps/orb-runner/reel-960-vp9.webm?url";
+
+const appStoreId = APP_STORE_IDS.orbRunner;
+
 const description =
-  "Roll a marble over endless glowing hills. Dive down the slopes, fly off the tops and hit the fireworks. No ads and no pay to win.";
+  "Roll a marble over endless glowing hills. Dive down the slopes, fly off the tops and hit the fireworks. No ads and no pay to win. Unlock all premium terrains and marbles for less than $1.";
 
 const schema = {
   "@context": "https://schema.org",
@@ -20,6 +32,7 @@ const schema = {
   description,
   url: "https://jonothan.dev/apps/orb-runner",
   operatingSystem: "iOS",
+  installUrl: appStoreUrl(appStoreId),
   applicationCategory: "GameApplication",
   gamePlatform: "iPhone",
   author: { "@type": "Person", name: "Jonothan Hunt", url: "https://jonothan.dev" },
@@ -27,29 +40,40 @@ const schema = {
 
 // The game open on an iPhone Duo, then three frames from an iPhone.
 const shots = [
-  { src: lead, alt: "A marble racing past a gold token towards ten bowling pins on neon hills" },
-  { src: one, alt: "A glass marble rolling past glowing rings towards a rack of bowling pins" },
-  { src: two, alt: "A marble with a rubber duck inside skimming across a lake, with rainbow hills behind" },
-  { src: three, alt: "A marble bursting off a striped pink and gold hill" },
+  { src: lead, screen: "duo", alt: "A blue marble smashing through red and yellow bowling pins on hills of cheese" },
+  { src: one, screen: "pro", alt: "A chrome marble flying over rainbow hills towards a fountain of gold tokens" },
+  { src: two, screen: "pro", alt: "A marble dropping into a golf hole on a green meadow" },
+  { src: three, screen: "pro", alt: "A glass marble rolling towards a whirlwind over glowing lava" },
 ];
 ---
 
-<Base title="Orb Runner" description={description} schema={schema}>
+<Base title="Orb Runner" description={description} schema={schema} appStoreId={appStoreId}>
   <div class="shell">
     <AppHead
       icon={icon}
       title="Orb Runner"
       lede={description}
-      links={orbRunnerLinks("overview")}
+      links={appLinks("orb-runner", "overview")}
+      appStoreId={appStoreId}
+    />
+
+    <Reel
+      poster={reelStill}
+      sources={[
+        { large: reelAv1, small: reelAv1Small, type: 'video/webm; codecs="av01.0.05M.08"' },
+        { large: reelVp9, small: reelVp9Small, type: 'video/webm; codecs="vp9"' },
+      ]}
+      label="A marble rolling, flying and bowling its way over neon, cheese, tomb and glass hills"
     />
 
     <ul class="shots" aria-label="Screenshots">
       {
-        shots.map(({ src, alt }, i) => (
+        shots.map(({ src, alt, screen }, i) => (
           <li class:list={["shots__item", i === 0 && "shots__item--lead"]}>
             <Image
               src={src}
               alt={alt}
+              class={`screen--${screen}`}
               widths={i === 0 ? [480, 800, 1200] : [320, 560, 880]}
               sizes={
                 i === 0
@@ -62,6 +86,8 @@ const shots = [
         ))
       }
     </ul>
+
+    <AppStoreCredit />
   </div>
 </Base>
 

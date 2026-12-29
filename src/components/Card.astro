@@ -1,9 +1,12 @@
 ---
 import { Image, Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
+import DitherVideo from "./DitherVideo.astro";
+import PlayToggle from "./PlayToggle.astro";
 import { paletteFor, type Palette } from "../lib/palette";
 import {
   ENABLED as DITHERED,
+  FOOTAGE_SCALE,
   FORMAT as DITHER_FORMAT,
   widths as ditherWidths,
 } from "../lib/dither-images.mjs";
@@ -34,6 +37,9 @@ interface Props {
   meta?: string;
   /** The image arrived dithered; don't dither it again. */
   predithered?: boolean;
+  /** Loops over the image once it can play. The image should be its first
+      frame, so the change from one to the other doesn't jump. */
+  video?: { small: string; large: string; type: string }[];
 }
 
 const {
@@ -48,6 +54,7 @@ const {
   loading = "lazy",
   meta,
   predithered = false,
+  video,
 } = Astro.props;
 
 const external = href.startsWith("http");
@@ -58,8 +65,14 @@ const ink: Palette = colour ?? (image ? await paletteFor(image) : "paper");
 
 // The footer's value: whatever was passed, or the host it points at.
 const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : href);
+
+// A button can't go inside a link, so a card with a video is wrapped and the
+// button is laid over the card from outside it.
+const Holder = video ? "div" : Fragment;
+const holder = video ? { class: `card-holder block--${ink}` } : {};
 ---
 
+<Holder {...holder}>
 <a
   class:list={[
     "card",
@@ -70,6 +83,7 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
     !image && "marks",
     feature && "card--feature",
     !image && "card--bare",
+    video && "card--video",
   ]}
   href={href}
   {...external
@@ -130,9 +144,10 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
           src={image}
           alt={alt}
           format={DITHER_FORMAT}
-          dither
+          dither={video ? "footage" : true}
           widths={ditherWidths(
             feature ? [480, 780, 1100, 1600] : [380, 560, 780, 1040],
+            video && FOOTAGE_SCALE,
           )}
           sizes={sizes}
           loading={loading}
@@ -154,15 +169,38 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
       ))
   }
 
+  {video && <DitherVideo class="card__img duo" sources={video} />}
+
   <div class="card__top">
     <p class="card__chip"><span>{eyebrow ?? "Work"}</span></p>
     <p class="card__chip card__meta"><span class="out">{dest}</span></p>
   </div>
 
-  <h3 class="card__chip card__title plate"><span>{title}</span></h3>
+  {/* Titles are set in capitals, and iOS isn't. */}
+  <h3 class="card__chip card__title plate"><span>{title.split(/(iOS)/).map((part) => part === "iOS" ? <span class="card__cased">{part}</span> : part)}</span></h3>
 </a>
+{video && <PlayToggle />}
+</Holder>
 
 <style>
+  .card-holder {
+    --toggle-ink: var(--ink-fixed);
+    /* A square as tall as one line of the title's plate. Rounded up, because
+       browsers round the font's own height up inside the plate. */
+    --toggle-size: round(
+      up,
+      var(--mono-content) * var(--t-card-feature) + var(--plate-pad-y) * 2,
+      1px
+    );
+    position: relative;
+    display: grid;
+  }
+
+  /* Clear of the button in the other corner. */
+  .card--video .card__title {
+    max-width: calc(100% - var(--toggle-size) - 12px);
+  }
+
   /* A block of colour with the photograph multiplied across the whole of it,
      and the three pieces of text set on chips over the top — category at the
      top left, destination at the top right, title at the bottom left.
@@ -218,7 +256,7 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
      On a touch screen there is no hover, so the card stays at 60% — which is
      the same bargain the duotone already makes there, and the reason the
      titles sit on plates rather than on the picture. */
-  .card__img {
+  .card :global(.card__img) {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -226,6 +264,20 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
     max-width: none;
     object-fit: cover;
     opacity: 0.6;
+  }
+
+  /* A video plays in its own colours rather than in the card's ink, and its
+     still matches so the one becomes the other without a change of colour. */
+  .card--video :global(.card__img) {
+    mix-blend-mode: normal;
+    filter: none;
+    opacity: 1;
+  }
+
+  /* The still steps aside once the video over it is drawing: left
+     there it is a second full-size layer drawn for nobody. */
+  .card[data-playing] > img.card__img {
+    visibility: hidden;
   }
 
   /* One chip, three positions. The ground is the card's own block colour, read
@@ -337,6 +389,13 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
     text-wrap: balance;
   }
 
+  /* Only the case: everything else, the plate included, is the line's. */
+  .card__title .card__cased {
+    padding: 0;
+    background: none;
+    text-transform: none;
+  }
+
   .card--feature .card__title {
     font-size: var(--t-card-feature);
     letter-spacing: -0.04em;
@@ -360,7 +419,7 @@ const dest = meta ?? (external ? new URL(href).hostname.replace(/^www\./, "") : 
      long as the tap that is already navigating away, so it would read as a
      flicker on the way out of the page rather than as a reveal. */
   @media (any-hover: hover) {
-    .card:hover .card__img {
+    .card:hover :global(.card__img) {
       mix-blend-mode: normal;
       filter: none;
       opacity: 1;

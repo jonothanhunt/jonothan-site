@@ -23,6 +23,16 @@ import kitkat from "../assets/home/kitkat-heist.webp";
 import magpie from "../assets/home/magpie_app.webp";
 import waiting from "../assets/home/waiting_to_live.webp";
 import vault from "../assets/home/hsbc_vault.webp";
+// The trailer: cut to a square-ish loop, its last second dissolved into its
+// first. The still is its first frame. AV1 is a third smaller; VP9 is for the
+// browsers that can't play it.
+import orbRunner from "../assets/apps/orb-runner/trailer.jpg";
+import trailerAv1 from "../assets/apps/orb-runner/trailer-560-av1.webm?url";
+import trailerAv1Small from "../assets/apps/orb-runner/trailer-360-av1.webm?url";
+import trailerVp9 from "../assets/apps/orb-runner/trailer-480-vp9.webm?url";
+import trailerVp9Small from "../assets/apps/orb-runner/trailer-360-vp9.webm?url";
+import raycam from "../assets/apps/raycam/stack.jpg";
+import tiles from "../assets/apps/tiles/duo-inner-01-photo.jpg";
 import creativeTechStack from "../content/blog/_media/creative-tech-stack/creative-tech-stack.png";
 
 import grandPrix from "../assets/logos/grand-prix.png";
@@ -52,8 +62,17 @@ const posts = (await getCollection("blog", (p) => !p.data.draft))
 // Both grids resolve their inks as a run rather than card by card, so no two
 // neighbours print on the same colour. The order here has to match the reading
 // order of the cards below it — that's the sequence the rule defends.
-const [workInk, kitkatInk, magpieInk, stackInk, waitingInk, vaultInk] =
-  await paletteRun([effects, kitkat, magpie, creativeTechStack, waiting, vault]);
+// RayCam is the exception: the run only looks sideways, and RayCam's own blue
+// would sit right beside Orb Runner's.
+const [
+  orbRunnerInk, workInk, /* RayCam, set by hand below */ ,
+  tilesInk, kitkatInk, stackInk,
+  waitingInk, magpieInk, vaultInk,
+] = await paletteRun([
+  orbRunner, effects, raycam,
+  tiles, kitkat, creativeTechStack,
+  waiting, magpie, vault,
+]);
 const writingInks = await paletteRun(posts.map((post) => post.data.image));
 
 // The hero's treatment lives in src/lib/hero.mjs, because scripts/dither.mjs
@@ -310,9 +329,26 @@ const awards = [
 
       <!-- Three columns, with the lead card spanning two of them and both
            rows. The layout only ever has one or three columns, so this fills
-           exactly: rows 1–2 are the feature plus two stacked cards, row 3 is
-           the remaining three. -->
+           exactly: rows 1–2 are the feature plus two stacked cards, then two
+           rows of three. My own apps come first, so they lead on a phone
+           too, where this is one column. -->
       <div class="grid grid--work">
+        <Card
+          href="/apps/orb-runner"
+          image={orbRunner}
+          alt="A glass marble rolling over neon hills in Orb Runner"
+          colour={orbRunnerInk}
+          eyebrow="Game"
+          title="Orb Runner: iOS game out now"
+          meta="/apps"
+          video={[
+            { large: trailerAv1, small: trailerAv1Small, type: 'video/webm; codecs="av01.0.01M.08"' },
+            { large: trailerVp9, small: trailerVp9Small, type: 'video/webm; codecs="vp9"' },
+          ]}
+          feature
+          sizes="(max-width: 767px) calc(100vw - 32px), calc(66.6vw - 32px)"
+          loading="eager"
+        />
         <Card
           href="https://vm.tiktok.com/ZNdr68mku/"
           image={effects}
@@ -321,9 +357,24 @@ const awards = [
           title={`Videos using my TikTok effects have reached ${billions} billion views`}
           eyebrow="Effects"
           meta="tiktok.com"
-          feature
-          sizes="(max-width: 767px) calc(100vw - 32px), calc(66.6vw - 32px)"
-          loading="eager"
+        />
+        <Card
+          href="/apps/raycam"
+          image={raycam}
+          alt="A photo of sand ripples behind a round gel and a glass shard, lit from one side in RayCam"
+          colour="grape"
+          eyebrow="App"
+          title="RayCam: ray trace photos through glass, gels & film"
+          meta="/apps"
+        />
+        <Card
+          href="/apps/tiles"
+          image={tiles}
+          alt="Tiles on a half-folded iPhone Duo"
+          colour={tilesInk}
+          eyebrow="Game"
+          title="Tiles: match three with loads of visual effects"
+          meta="/apps"
         />
         <Card
           href="https://www.vml.com/work/kitkat-heist"
@@ -332,15 +383,6 @@ const awards = [
           colour={kitkatInk}
           eyebrow="Campaign"
           title="The KitKat Heist wins a Grand Prix at Cannes"
-        />
-        <Card
-          href="https://www.thedrum.com/news/2022/12/05/inside-wunderman-thompsons-plan-spark-interest-workplace-mentoring-with-magpie"
-          image={magpie}
-          alt="The Magpie mentorship app"
-          colour={magpieInk}
-          eyebrow="App"
-          title="Magpie mentorship app wins at The Drum awards"
-          meta="thedrum.com"
         />
         <Card
           href="/blog/creative-tech-stack"
@@ -359,6 +401,15 @@ const awards = [
           eyebrow="Campaign"
           title="Waiting to Live gains 5,000+ donor registrations in 3 months"
           meta="nhsbt.nhs.uk"
+        />
+        <Card
+          href="https://www.thedrum.com/news/2022/12/05/inside-wunderman-thompsons-plan-spark-interest-workplace-mentoring-with-magpie"
+          image={magpie}
+          alt="The Magpie mentorship app"
+          colour={magpieInk}
+          eyebrow="App"
+          title="Magpie mentorship app wins at The Drum awards"
+          meta="thedrum.com"
         />
         <Card
           href="https://creative.salon/articles/work/hsbc-vml-everything-s-premier"
@@ -435,7 +486,7 @@ const awards = [
 
   /* The lead card spans two columns and both rows. */
   @media (min-width: 768px) {
-    .grid--work > :global(:first-child) {
+    .grid--work > :global(:is(.card-holder, .card--feature)) {
       grid-column: span 2;
       grid-row: span 2;
     }
@@ -445,7 +496,7 @@ const awards = [
      and it spans two rows — so its own min-height has to clear both rows of
      the cards beside it, or the title eats the space its photo needs. */
   @media (min-width: 768px) {
-    .grid--work > :global(:first-child) {
+    .grid--work > :global(:is(.card-holder, .card--feature)) {
       min-height: calc(320px * 2 + var(--gap));
     }
   }
